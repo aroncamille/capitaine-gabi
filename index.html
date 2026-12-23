@@ -355,7 +355,7 @@ nav{padding-bottom:10px;border-bottom:1px solid #9dcfff40}
  .profileTap .pilotName{display:none}
  .profileTap{border:0;padding:0;background:transparent}
  .energy{gap:3px}.energy svg{width:18px}
- .tools .small[data-act="hint"]{font-size:14px}
+ .tools .small:is([data-act="hint"],[data-act="pzHint"]){font-size:14px}
  .tools .listen{padding:7px 10px}
  .tools{gap:5px}
  .panel .head h2{font-size:21px}
@@ -526,8 +526,10 @@ dialog .speechNotice,#gameBonus .speechNotice,#pilot .speechNotice{position:stic
 #pizzeria .head .narrator{margin:0;background:#11365e;color:#a6f6ff;border-color:#96ddeb}
 #pizzeria .head>div{min-width:0}
 #pizzeria .head h2{overflow-wrap:anywhere}
-#pizzeria .pzFraction{width:fit-content;margin:6px auto 12px;border-radius:12px;padding:4px 18px;font-size:23px;font-weight:900;background:#dbe9ff;color:#203e91}
-#pizzeria .pzCount{text-align:center;margin:12px 0;color:#3b4e82;font-size:16px;font-weight:900}
+.pzFraction{font-size:22px}
+@media(max-width:800px){.pzFraction{font-size:20px}}
+#pizzeria .pzFraction{width:fit-content;margin:6px auto 12px;border-radius:12px;padding:4px 18px;font-weight:900;background:#dbe9ff;color:#203e91}
+#pizzeria .pzCount{text-align:center;font-size:16px;margin:12px 0;color:#3b4e82;font-weight:900}
 #pizzeria .tools .small{width:auto;margin:0}
 #pizzeria .tools [data-act=pzClose]{margin-left:auto}
 #pizzeria .tools [data-act=pzHint].small{--wool:30px;background:#ffedaf;color:#3d3015;font-weight:900;padding:7px 10px;gap:8px}
@@ -559,25 +561,25 @@ dialog .speechNotice,#gameBonus .speechNotice,#pilot .speechNotice{position:stic
  #pizzeria{max-height:94vh;max-height:94dvh}
  #pizzeria .pzChallenge{display:block;overflow:visible;padding:0 14px 9px}
  #pizzeria .pzChallenge .head{margin:0 -14px;padding:10px 14px;gap:8px}
- #pizzeria .pzChallenge .head h2{font-size:clamp(19px,5.4vw,23px);line-height:1.13}
- #pizzeria .pzChallenge .over{font-size:11px;letter-spacing:.5px}
+ #pizzeria .pzChallenge .head h2{line-height:1.13}
+ #pizzeria .pzChallenge .over{letter-spacing:.5px}
  #pizzeria .pzChallenge .steps{margin:0 -14px 9px;padding:0 14px 9px}
  #pizzeria .questionLine{margin:0}
- #pizzeria .questionLine p.prompt{font-size:clamp(17px,4.9vw,20px);line-height:1.23;margin:0}
- #pizzeria .pzFraction{font-size:20px;margin:6px auto 9px;padding:2px 15px}
+ #pizzeria .questionLine p.prompt{line-height:1.23;margin:0}
+ #pizzeria .pzFraction{margin:6px auto 9px;padding:2px 15px}
  #pizzeria .pzFood{margin:0 auto;gap:6px;width:min(100%,40svh,var(--pzWidth,100%))}
  #pizzeria .pzPie{width:min(100%,285px,37svh,var(--pzWidth,100%))}
  #pizzeria .pzCount{margin:8px 0}
- #pizzeria .note{margin:8px 0;padding:7px 9px;font-size:15px;line-height:1.2}
+ #pizzeria .note{margin:8px 0;padding:7px 9px;line-height:1.2}
  #pizzeria .pzChallenge .tools{margin-top:9px;gap:3px}
- #pizzeria .pzChallenge .tools .small{font-size:14px;padding:5px;gap:4px}
- #pizzeria .pzChallenge .readHint{font-size:17px;padding:8px 10px;line-height:1.25}
+ #pizzeria .pzChallenge .tools .small{padding:5px;gap:4px}
+ #pizzeria .pzChallenge .readHint{padding:8px 10px;line-height:1.25}
  #pizzeria [data-act=pzCheck]{position:sticky;bottom:7px;top:6px;z-index:3;box-shadow:0 4px #19368d,0 6px 0 4px var(--paper)}
 }
 @media (max-height: 650px) {
  #pizzeria .pzChallenge .head{padding-block:5px}
  #pizzeria .pzChallenge .steps{padding-bottom:5px;margin-bottom:5px}
- #pizzeria .pzChallenge .pzFraction{margin:4px auto 6px;font-size:18px}
+ #pizzeria .pzChallenge .pzFraction{margin:4px auto 6px;}
  #pizzeria .pzChallenge .tools{margin-top:6px}
 }
 </style><!--
