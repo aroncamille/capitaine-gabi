@@ -543,6 +543,7 @@ dialog .speechNotice,#gameBonus .speechNotice,#pilot .speechNotice{position:stic
 #pizzeria .pzPlanet{width:180px;max-height:25svh}
 #pizzeria .pzDots{display:flex;justify-content:center;gap:6px;margin:0 0 10px}
 .pzDots i{width:24px;height:6px;border-radius:4px;background:#e6d3bc}.pzDots i.on{background:#00806e}.pzDots i.here{background:#e44d32}
+.pzTrialBtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:9px auto 2px;padding:10px 20px;border-radius:25px;border:2px solid #fff1be;background:#ffcd62;color:#281741;font-weight:900;font-size:17px;box-shadow:0 4px 0 #ad5325}.pzTrialBtn:hover{background:#ffdf8a}
 </style><!--
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: lato
@@ -752,8 +753,12 @@ function pzPie(n){
  }).join("")+'</svg>'
 }
 function pzReset(){pzChosen.clear();pzGood=false;pzMsg=""}
+// Passer à false pour retirer le bouton de test.
+const TEST_PIZZALUNA = true;
+let pzTrial=null;
 function pzDraw(focus){
- const i=S.pizza||0,t=pizzaTasks[i],head='<header><button class="pzClose" data-act="pzClose" aria-label="Fermer">×</button><small>Planète secrète · Pizzaluna</small><h2 id="pzTitle">'+(t?t[0]:"Bravo, chef Gabi !")+'</h2></header><article>';
+ const state=pzTrial||S;
+ const i=state.pizza||0,t=pizzaTasks[i],head='<header><button class="pzClose" data-act="pzClose" aria-label="Fermer">×</button><small>'+(pzTrial?'Mode test':'Planète secrète')+' · Pizzaluna</small><h2 id="pzTitle">'+(t?t[0]:"Bravo, chef Gabi !")+'</h2></header><article>';
  let html=head;
  if(!t)html+=pzPlanet()+'<p>La pizza est prête ! Doudou et les lucioles se régalent. Tu as réussi les six défis des fractions.</p><button class="pzGo" data-act="pzClose">Retour au Colibri</button><button class="pzRead" data-act="pzAgain">Rejouer les six défis</button>';
  else{
@@ -767,16 +772,21 @@ function pzDraw(focus){
  if(focus!=null)pizzaDialog.querySelector(focus)?.focus({preventScroll:true});else pizzaDialog.scrollTop=0
 }
 function pzAction(a,el){
- if(!pzUnlocked())return;
+ if(a==="pzTest"&&TEST_PIZZALUNA&&!pizzaDialog.open){
+   stopSpeech();pzTrial={pizza:0,pzErrors:0};pzReset();return pzDraw()
+ }
+ if(a==="pzOpen")pzTrial=null;
+ if(!pzTrial&&!pzUnlocked())return;
+ const state=pzTrial||S;
  stopSpeech();
- if(a==="pzOpen"){if(!Number.isInteger(S.pizza)||S.pizza<0||S.pizza>6)S.pizza=0;pzReset();return pzDraw()}
+ if(a==="pzOpen"){if(!Number.isInteger(state.pizza)||state.pizza<0||state.pizza>6)state.pizza=0;pzReset();return pzDraw()}
  if(!pizzaDialog.open)return;
- if(a==="pzClose"){pizzaDialog.close();return}
- if(a==="pzAgain"){S.pizza=0;S.pzErrors=0;save();pzReset();return pzDraw()}
- const t=pizzaTasks[S.pizza];if(!t)return;
+ if(a==="pzClose"){pzTrial=null;pizzaDialog.close();return}
+ if(a==="pzAgain"){state.pizza=0;state.pzErrors=0;if(!pzTrial)save();pzReset();return pzDraw()}
+ const t=pizzaTasks[state.pizza];if(!t)return;
  const [title,question,n,num,den,unit,kind,tip]=t,goal=n*num/den;
  if(a==="pzRead")return speak(question+" "+pzMsg,"pzRead");
- if(a==="pzCheck"&&pzGood){S.pizza++;save();pzReset();if(S.pizza===6){chime("win");render()}return pzDraw()}
+ if(a==="pzCheck"&&pzGood){state.pizza++;if(!pzTrial)save();pzReset();if(state.pizza===6){chime("win");if(!pzTrial)render()}return pzDraw()}
  if(pzGood)return;
  if(a==="pzHint"){pzMsg=tip;return pzDraw('[data-act="pzHint"]')}
  if(a==="pzPick"){
@@ -786,19 +796,19 @@ function pzAction(a,el){
  if(a!=="pzCheck")return;
  if(!pzChosen.size){pzMsg="Touche ce que tu veux choisir.";return pzDraw()}
  if(pzChosen.size===goal){
- pzGood=true;S.pzErrors=0;chime();const u=unit+(goal===1?"":unit==="morceau"?"x":"s");
+ pzGood=true;state.pzErrors=0;chime();const u=unit+(goal===1?"":unit==="morceau"?"x":"s");
  pzMsg="Bravo ! "+(den===2?"La moitié":den===3?"Un tiers":num===1?"Un quart":"Trois quarts")+" de "+n+", c’est "+goal+" "+u+".";
  }else{
- chime("no");S.pzErrors=(S.pzErrors||0)+1;
- if(S.pzErrors>=2){S.pizza=0;S.pzErrors=0;pzReset();pzMsg="Deux erreurs de suite. On reprend la recette ! Tes étoiles sont à l’abri."}
+ chime("no");state.pzErrors=(state.pzErrors||0)+1;
+ if(state.pzErrors>=2){state.pizza=0;state.pzErrors=0;pzReset();pzMsg="Deux erreurs de suite. On reprend la recette ! Tes étoiles sont à l’abri."}
  else pzMsg=(pzChosen.size>goal?"C’est trop. ":"Il en manque. ")+tip+" Encore un essai !"
  }
- save();pzDraw('[data-act="pzCheck"]')
+ if(!pzTrial)save();pzDraw('[data-act="pzCheck"]')
 }
-pizzaDialog.addEventListener("close",()=>{stopSpeech();pzReset()});
+pizzaDialog.addEventListener("close",()=>{pzTrial=null;stopSpeech();pzReset()});
 
 function mapView(){let A=openIndex(),e=A===6?"Bravo, <em>Gabi !</em>":"Capitaine <em>Gabi</em>";let t=svg("0 0 100 100",'<path d="M23 13 C50 -2 89 9 72 22 S13 30 34 44 S88 40 76 55 S0 54 25 75 S60 70 67 86" stroke="#92bbef" stroke-opacity=".75" stroke-width=".58" stroke-dasharray=".9 1.8" fill="none" stroke-linecap="round"/>',"",'class="track" preserveAspectRatio="none"')
-;return'<section class="atlas">'+crest()+"<h1>"+e+'</h1><p class="intro">'+mapIntro()+'</p><div class="crewRow">'+(mapOnly()?listenButton("readMap"):"")+button("crew","Doudou, copilote du Colibri","buddyLink",doudou()+"Doudou",'aria-haspopup="dialog"')+button("restart","Tout recommencer","resetMap",icon("again")+"Tout recommencer",'aria-haspopup="dialog"')+"</div>"+'<div class="map">'+t+'<span class="orbit">'+rocket+"</span>"+story.map(([e,t,n,f,r],o)=>{
+;return'<section class="atlas">'+crest()+"<h1>"+e+'</h1><p class="intro">'+mapIntro()+'</p><div class="crewRow">'+(mapOnly()?listenButton("readMap"):"")+button("crew","Doudou, copilote du Colibri","buddyLink",doudou()+"Doudou",'aria-haspopup="dialog"')+button("restart","Tout recommencer","resetMap",icon("again")+"Tout recommencer",'aria-haspopup="dialog"')+"</div>"+(TEST_PIZZALUNA?button("pzTest","Tester Pizzaluna","pzTrialBtn",'<span aria-hidden="true">🍕</span> Tester Pizzaluna','aria-haspopup="dialog"'):"")+'<div class="map">'+t+'<span class="orbit">'+rocket+"</span>"+story.map(([e,t,n,f,r],o)=>{
 let a=S.manquants.some(A=>A.startsWith(o+":")),s=o>A,i=o<A,v=m===o&&(!overview||A===o),l=o===5&&S.at[5]>0?"Sylva":e;return button("visit",l+(s?", verrouillée":a?", nouvelles équations":i?", réussie":""),"pin",planet(o).replace("</span>",'<span class="flair">'+(s?icon("lock"):a?"+":i?icon("ok"):o+1)+"</span></span>")+'<span class="label">'+l+"</span>",'data-i="'+o+'" style="left:'+f+"%;top:"+r+'%" '+(v?"data-now ":"")+(i?"data-done ":"")+(s?"data-locked":""))
 }).join("")+"</div>"+pzGate()+(A===6?button("showNova","Revoir le vol du Colibri","bigbtn mobile mapStart",rocket+"Revoir le vol du Colibri"):button("start",count()?"Continuer la mission":"Décoller","bigbtn mobile mapStart"+(count()?"":" depart"),rocket+(count()?"Continuer la mission":"Décoller !")))+"</section>"}function svgBtn(A,e,t,n){return'<g class="activeSvg" role="button" tabindex="0" aria-label="'+t+'" data-act="'+A+'" data-val="'+e+'">'+n+"</g>"}function symboleLausanne(A){
 if(A==="descente")return'<path d="M-7 9V-9" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/><path d="M-5.5-9 10-4-5.5 1Z" fill="#fff"/>';if(A==="portion")return'<g stroke="#713809" stroke-width="1.2" stroke-linejoin="round"><path fill="#ffe898" d="M-13 1 4-9Q11-7 13-3L-13 2Z"/><path d="M-13 1 13-3V5L-13 9Z" fill="#ffc853"/><path d="m-12 7 24-4" stroke="#db7920" stroke-width="2"/></g>'
