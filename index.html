@@ -555,6 +555,31 @@ dialog .speechNotice,#gameBonus .speechNotice,#pilot .speechNotice{position:stic
 #pizzeria .pzFood{width:min(100%,43svh);margin:12px auto}
 #pizzeria .pzFood button[aria-pressed=true]{box-shadow:0 0 0 1px #006957}
 #pizzeria .pzPie{filter:drop-shadow(0 5px 5px #42210c40);width:min(100%,295px,39svh)}
+@media (max-width: 600px), (max-height: 800px) {
+ #pizzeria{max-height:94vh;max-height:94dvh}
+ #pizzeria .pzChallenge{display:block;overflow:visible;padding:0 14px 9px}
+ #pizzeria .pzChallenge .head{margin:0 -14px;padding:10px 14px;gap:8px}
+ #pizzeria .pzChallenge .head h2{font-size:clamp(19px,5.4vw,23px);line-height:1.13}
+ #pizzeria .pzChallenge .over{font-size:11px;letter-spacing:.5px}
+ #pizzeria .pzChallenge .steps{margin:0 -14px 9px;padding:0 14px 9px}
+ #pizzeria .questionLine{margin:0}
+ #pizzeria .questionLine p.prompt{font-size:clamp(17px,4.9vw,20px);line-height:1.23;margin:0}
+ #pizzeria .pzFraction{font-size:20px;margin:6px auto 9px;padding:2px 15px}
+ #pizzeria .pzFood{margin:0 auto;gap:6px;width:min(100%,40svh,var(--pzWidth,100%))}
+ #pizzeria .pzPie{width:min(100%,285px,37svh,var(--pzWidth,100%))}
+ #pizzeria .pzCount{margin:8px 0}
+ #pizzeria .note{margin:8px 0;padding:7px 9px;font-size:15px;line-height:1.2}
+ #pizzeria .pzChallenge .tools{margin-top:9px;gap:3px}
+ #pizzeria .pzChallenge .tools .small{font-size:14px;padding:5px;gap:4px}
+ #pizzeria .pzChallenge .readHint{font-size:17px;padding:8px 10px;line-height:1.25}
+ #pizzeria [data-act=pzCheck]{position:sticky;bottom:7px;top:6px;z-index:3;box-shadow:0 4px #19368d,0 6px 0 4px var(--paper)}
+}
+@media (max-height: 650px) {
+ #pizzeria .pzChallenge .head{padding-block:5px}
+ #pizzeria .pzChallenge .steps{padding-bottom:5px;margin-bottom:5px}
+ #pizzeria .pzChallenge .pzFraction{margin:4px auto 6px;font-size:18px}
+ #pizzeria .pzChallenge .tools{margin-top:6px}
+}
 </style><!--
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: lato
@@ -857,6 +882,26 @@ function feastScene(){
  </svg>${still?'':button('pzPause','Mettre le festin en pause','round novaControl',pauseIcon)}</div>`
 }
 let pzHintShown=false;
+function fitPizza(){
+ if(!pizzaDialog.open)return;
+ const board=pizzaDialog.querySelector('.pzFood,.pzPie');
+ if(!board)return;
+ board.style.removeProperty('--pzWidth');
+ if(!matchMedia('(max-width:600px), (max-height:800px)').matches)return;
+ const panel=board.parentElement;
+ const limit=pizzaDialog.clientHeight;
+ const height=panel.getBoundingClientRect().height;
+ const excess=height-limit;
+ if(excess<=0)return;
+ const box=board.getBoundingClientRect();
+ const cols=Number(board.style.getPropertyValue('--cols'));
+ const rows=cols?Math.ceil(board.childElementCount/cols):1;
+ const minimum=cols?cols*44+(cols-1)*6:165;
+ const target=Math.max(minimum,box.width-Math.ceil((excess+2)*(cols||1)/rows));
+ if(target<box.width)board.style.setProperty('--pzWidth',target+'px');
+}
+window.addEventListener('resize',fitPizza);
+document.fonts?.ready.then(fitPizza);
 function pzDraw(focus){
  const state=pzTrial||S,i=state.pizza||0,t=pizzaTasks[i];
  let html='<section class="panel"><div class="head">'+pzPlanet()+'<div><div class="over">'+(pzTrial?'Mode test · ':'')+'Pizzaluna'+(t?' · Défi '+(i+1)+' sur 6':' · Festin')+'</div><h2 id="pzTitle">'+(t?t[0]:"Bravo, chef Gabi !")+'</h2></div>'+listenButton("pzRead")+'</div>';
@@ -872,6 +917,7 @@ function pzDraw(focus){
  }
  pizzaDialog.innerHTML=html+'</section>';
  if(!pizzaDialog.open)pizzaDialog.showModal();
+ if(t){pizzaDialog.firstElementChild.classList.add('pzChallenge');fitPizza()}
  if(focus!=null)pizzaDialog.querySelector(focus)?.focus({preventScroll:true});else pizzaDialog.scrollTop=0
 }
 function pzAction(a,el){
