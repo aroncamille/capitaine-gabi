@@ -1,0 +1,28 @@
+name: Version du jeu
+on:
+  push:
+    branches: [main]
+    paths: [index.html]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: version-capitaine-gabi
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Compter les modifications du jeu et actualiser la carte
+        run: |
+          set -eu
+          n=$(git rev-list --first-parent --count --invert-grep --grep='^Version automatique du jeu ' a3d31f65ae7d6441527c8264b592684888b18b94..HEAD -- index.html)
+          grep -q '<small class="gameVersion">v1\.[0-9]\+</small>' index.html
+          sed -i -E "s/(<small class=\"gameVersion\">v1\.)[0-9]+/\1$n/" index.html
+          git diff --quiet -- index.html && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Version automatique du jeu v1.$n" -- index.html
+          git push origin HEAD:main
